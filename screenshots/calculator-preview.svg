@@ -5,6 +5,7 @@
 <text x="116" y="79" font-family="Arial" font-size="25" font-weight="700" fill="#17212c">Printprijs</text>
 <rect x="225" y="47" width="150" height="44" rx="8" fill="#eef1f4" stroke="#d7dde4"/><text x="300" y="74" text-anchor="middle" font-family="Arial" font-size="14" fill="#687482">LOGO PLACEHOLDER</text>
 <text x="387" y="77" font-family="Arial" font-size="15" font-weight="600" fill="#3b4653">· BEDRIJFSNAAM</text>
+<g font-family="Arial" font-size="12" font-weight="600"><rect x="792" y="52" width="72" height="32" rx="9" fill="#eaf0ff" stroke="#d7dde4"/><text x="828" y="72" text-anchor="middle" fill="#2851b6">Nederlands</text><rect x="870" y="52" width="62" height="32" rx="9" fill="#eef1f4" stroke="#d7dde4"/><text x="901" y="72" text-anchor="middle" fill="#687482">English</text></g>
 <text x="1051" y="76" font-family="Arial" font-size="12" fill="#75808c">Lokaal opgeslagen op je server</text>
 <circle cx="1205" cy="68" r="18" fill="#eaf0ff"/><text x="1205" y="72" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#2851b6">3D</text>
 <text x="34" y="155" font-family="Arial" font-size="12" font-weight="700" letter-spacing="2" fill="#2558c5">WERKPLAATS · CALCULATIE</text>
