@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800">
+<rect width="1280" height="800" fill="#f3f5f8"/>
+<rect x="34" y="24" width="1212" height="90" rx="22" fill="#fff" stroke="#e7ebf0"/>
+<rect x="58" y="48" width="42" height="42" rx="13" fill="#101d2a"/><text x="79" y="76" text-anchor="middle" font-family="Arial" font-size="21" fill="#fff">⌁</text>
+<text x="116" y="79" font-family="Arial" font-size="25" font-weight="700" fill="#17212c">Printprijs</text>
+<rect x="225" y="47" width="150" height="44" rx="8" fill="#eef1f4" stroke="#d7dde4"/><text x="300" y="74" text-anchor="middle" font-family="Arial" font-size="14" fill="#687482">LOGO PLACEHOLDER</text>
+<text x="387" y="77" font-family="Arial" font-size="15" font-weight="600" fill="#3b4653">· Gase3DPrint</text>
+<text x="1051" y="76" font-family="Arial" font-size="12" fill="#75808c">Lokaal opgeslagen op je server</text>
+<circle cx="1205" cy="68" r="18" fill="#eaf0ff"/><text x="1205" y="72" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#2851b6">3D</text>
+<text x="34" y="155" font-family="Arial" font-size="12" font-weight="700" letter-spacing="2" fill="#2558c5">WERKPLAATS · CALCULATIE</text>
+<text x="34" y="201" font-family="Arial" font-size="34" font-weight="700" fill="#17212c">Wat kost deze print?</text>
+<text x="34" y="231" font-family="Arial" font-size="15" fill="#65717e">Bereken je kostprijs en maak direct een heldere verkoopprijs.</text>
+<rect x="1067" y="177" width="178" height="42" rx="12" fill="#e9edf3"/><text x="1156" y="203" text-anchor="middle" font-family="Arial" font-size="14" font-weight="600" fill="#273342">↓  Exporteer CSV</text>
+<g font-family="Arial" font-size="14" font-weight="600">
+<text x="52" y="283" fill="#2558c5">Calculator</text><text x="154" y="283" fill="#546170">Historie &amp; statistieken</text><text x="334" y="283" fill="#546170">Filament</text><text x="430" y="283" fill="#546170">Printers</text><text x="515" y="283" fill="#546170">Bedrijf</text>
+</g><rect x="34" y="302" width="96" height="3" rx="1.5" fill="#3569de"/>
+<rect x="34" y="322" width="624" height="442" rx="22" fill="#fff" stroke="#e4e9ef"/>
+<rect x="680" y="322" width="566" height="442" rx="22" fill="#fff" stroke="#e4e9ef"/>
+<text x="58" y="362" font-family="Arial" font-size="20" font-weight="700" fill="#1b2632">Printgegevens</text><text x="58" y="385" font-family="Arial" font-size="13" fill="#6c7783">Vul het slicer resultaat in</text>
+<rect x="593" y="344" width="42" height="24" rx="12" fill="#eef2ff"/><text x="614" y="360" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#315dc1">FDM</text>
+<text x="58" y="426" font-family="Arial" font-size="12" font-weight="700" fill="#596573">Naam van de print</text><rect x="58" y="439" width="576" height="42" rx="12" fill="#fff" stroke="#dfe4ea"/><text x="73" y="465" font-family="Arial" font-size="15" fill="#35414d">Nieuwe print</text>
+<text x="58" y="515" font-family="Arial" font-size="12" font-weight="700" fill="#596573">Filament</text><text x="358" y="515" font-family="Arial" font-size="12" font-weight="700" fill="#596573">Printer</text>
+<rect x="58" y="528" width="278" height="42" rx="12" fill="#fff" stroke="#dfe4ea"/><text x="73" y="554" font-family="Arial" font-size="13" fill="#34404d">PLA · Eigen merk · wit</text><text x="313" y="554" font-family="Arial" font-size="13" fill="#65717e">⌄</text>
+<rect x="358" y="528" width="276" height="42" rx="12" fill="#fff" stroke="#dfe4ea"/><text x="373" y="554" font-family="Arial" font-size="13" fill="#34404d">Mijn printer</text><text x="611" y="554" font-family="Arial" font-size="13" fill="#65717e">⌄</text>
+<text x="58" y="604" font-family="Arial" font-size="12" font-weight="700" fill="#596573">Filamentverbruik</text><text x="358" y="604" font-family="Arial" font-size="12" font-weight="700" fill="#596573">Printtijd</text>
+<rect x="58" y="617" width="278" height="42" rx="12" fill="#fff" stroke="#dfe4ea"/><text x="73" y="644" font-family="Arial" font-size="15" fill="#34404d">85</text><text x="308" y="644" text-anchor="end" font-family="Arial" font-size="12" fill="#6f7a86">gram</text>
+<rect x="358" y="617" width="127" height="42" rx="12" fill="#fff" stroke="#dfe4ea"/><text x="373" y="644" font-family="Arial" font-size="15" fill="#34404d">3</text><rect x="495" y="617" width="139" height="42" rx="12" fill="#fff" stroke="#dfe4ea"/><text x="510" y="644" font-family="Arial" font-size="15" fill="#34404d">25</text>
+<text x="58" y="694" font-family="Arial" font-size="12" font-weight="700" fill="#596573">Stroomprijs</text><text x="358" y="694" font-family="Arial" font-size="12" font-weight="700" fill="#596573">Arbeid</text>
+<rect x="58" y="707" width="278" height="42" rx="12" fill="#fff" stroke="#dfe4ea"/><text x="73" y="734" font-family="Arial" font-size="15" fill="#34404d">0,30</text><text x="311" y="734" text-anchor="end" font-family="Arial" font-size="12" fill="#6f7a86">€/kWh</text>
+<rect x="358" y="707" width="276" height="42" rx="12" fill="#fff" stroke="#dfe4ea"/><text x="373" y="734" font-family="Arial" font-size="15" fill="#34404d">10 min</text>
+<text x="704" y="362" font-family="Arial" font-size="20" font-weight="700" fill="#1b2632">Kostprijs &amp; verkoop</text><text x="704" y="385" font-family="Arial" font-size="13" fill="#6c7783">Live berekend met je instellingen</text>
+<rect x="704" y="406" width="518" height="333" rx="19" fill="#111d2a"/>
+<text x="731" y="444" font-family="Arial" font-size="12" fill="#aebac7">Aanbevolen verkoopprijs</text><rect x="1102" y="425" width="91" height="27" rx="14" fill="#124b3e"/><text x="1147" y="443" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#9af0ce">30% marge</text>
+<text x="731" y="490" font-family="Arial" font-size="37" font-weight="700" fill="#fff">€ 9,38</text>
+<path d="M731 514H1194" stroke="#354250"/>
+<g font-family="Arial" font-size="13" fill="#aebac7"><text x="731" y="545">Filament</text><text x="1194" y="545" text-anchor="end" fill="#fff">€ 1,91</text><text x="731" y="579">Elektriciteit</text><text x="1194" y="579" text-anchor="end" fill="#fff">€ 0,10</text><text x="731" y="613">Printerafschrijving</text><text x="1194" y="613" text-anchor="end" fill="#fff">€ 0,38</text><text x="731" y="647">Arbeid</text><text x="1194" y="647" text-anchor="end" fill="#fff">€ 4,17</text></g>
+<path d="M731 666H1194" stroke="#354250"/><text x="731" y="696" font-family="Arial" font-size="14" font-weight="700" fill="#fff">Totale kostprijs</text><text x="1194" y="696" text-anchor="end" font-family="Arial" font-size="14" font-weight="700" fill="#fff">€ 6,56</text>
+</svg>
