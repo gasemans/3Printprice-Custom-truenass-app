@@ -6,9 +6,9 @@ A bilingual FDM 3D-print cost calculator for TrueNAS SCALE. The app stores filam
 
 Rendered previews of the running app screens. The company logo is replaced with a neutral placeholder.
 
-![Calculator screen preview](screenshots/calculator-preview.svg)
+![English calculator screen preview](screenshots/calculator-preview-en.svg)
 
-![History and statistics screen preview](screenshots/history-preview.svg)
+![English history and statistics screen preview](screenshots/history-preview-en.svg)
 
 ## Features
 
