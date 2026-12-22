@@ -1,0 +1,10 @@
+services:
+  printkosten:
+    build: .
+    container_name: printkosten-calculator
+    restart: unless-stopped
+    ports:
+      - "8094:8080"
+    volumes:
+      - ./data:/data
+
