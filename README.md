@@ -2,6 +2,14 @@
 
 A bilingual FDM 3D-print cost calculator for TrueNAS SCALE. The app stores filament inventory, printers, saved calculations, company details, and the optional logo in a persistent SQLite database.
 
+## Interface previews
+
+Rendered previews of the running app screens. The company logo is replaced with a neutral placeholder.
+
+![Calculator screen preview](screenshots/calculator-preview.svg)
+
+![History and statistics screen preview](screenshots/history-preview.svg)
+
 ## Features
 
 - Print cost and selling price from filament, print time, electricity, depreciation, labor, and margin.
@@ -41,6 +49,14 @@ Open `http://<host-ip>:8094/` for Dutch and `http://<host-ip>:8094/en/` for Engl
 
 Een tweetalige FDM 3D-printkostencalculator voor TrueNAS SCALE. De app bewaart filamentvoorraad, printers, opgeslagen berekeningen, bedrijfsgegevens en het optionele logo in een permanente SQLite-database.
 
+## Schermvoorbeelden
+
+Gerenderde voorbeelden van de appschermen. Het bedrijfslogo is vervangen door een neutrale placeholder.
+
+![Voorbeeld van het calculatorscherm](screenshots/calculator-preview.svg)
+
+![Voorbeeld van historie en statistieken](screenshots/history-preview.svg)
+
 ## Functies
 
 - Kostprijs en verkoopprijs op basis van filament, printtijd, stroom, afschrijving, arbeid en winstmarge.
@@ -73,4 +89,3 @@ Open `http://<ip-van-de-host>:8094/` voor Nederlands en `http://<ip-van-de-host>
 - Printerprijzen zijn indicatieve EU-startwaarden en kunnen afwijken van de werkelijke aanschafprijs. Vul je bonbedrag in voor een juiste afschrijving.
 - Gemiddeld printvermogen en levensduur zijn schattingen, geen fabrieksgaranties. Pas ze aan op je printer en je eigen afschrijvingskeuze.
 - PDF-facturen worden gemaakt via het afdrukvenster van de browser. Gedownloade PDF’s staan bij de browserbestanden, niet in de appdatabase.
-
