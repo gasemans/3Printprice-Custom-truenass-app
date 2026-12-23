@@ -59,7 +59,7 @@ class H(BaseHTTPRequestHandler):
     p=urlparse(self.path).path
     bits=p.strip('/').split('/')
     if len(bits)==3 and bits[0]=='api' and bits[1] in ('filaments','printers','jobs'):
-     table={'filaments':'filament','printers':'printer','jobs':'jobs'}[bits[1]]
+     table={'filaments':'filament','printers':'printers','jobs':'jobs'}[bits[1]]
      with connect() as c: c.execute('DELETE FROM '+table+' WHERE id=?',(int(bits[2]),))
      self.send_json({'ok':True}); return
     self.send_error(404)
