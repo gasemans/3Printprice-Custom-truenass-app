@@ -45,7 +45,7 @@ class H(BaseHTTPRequestHandler):
     p=urlparse(self.path).path
     if p=='/':
      b=open('/app/index.html','rb').read()
-     if check_for_updates()['available']: b=b.replace(b'<div class="topright">',b'<div class="topright"><a class="update-link" href="https://github.com/gasemans/3Printprice-Custom-truenass-app" target="_blank" rel="noopener">Update beschikbaar</a>',1)
+     if check_for_updates()['available']: b=b.replace(b'<div class="topright">',b'<div class="topright"><a class="update-link" href="https://github.com/gasemans/3Printprice-Custom-truenass-app" target="_blank" rel="noopener">Update beschikbaar!</a>',1)
      self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
     if p in ('/en','/en/'):
      b=open('/app/index.en.html','rb').read()
