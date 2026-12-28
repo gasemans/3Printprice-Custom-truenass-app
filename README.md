@@ -27,7 +27,7 @@ Rendered previews of the running app screens. The company logo is replaced with 
 4. Paste the contents of [`printprijs-compose.yaml`](printprijs-compose.yaml) into the Custom Config field and install.
 5. Open `http://<truenas-ip>:18094/` for Dutch or `http://<truenas-ip>:18094/en/` for English.
 
-To update an existing installation, edit the app YAML and apply the updated config. Keep the existing `printprijs_data` volume so the database, calculations, inventory, and company settings remain available.
+To update an existing installation, replace the Custom Config with the latest [`printprijs-compose.yaml`](printprijs-compose.yaml) from this repository and apply the updated config. Keep the existing `printprijs_data` volume so the database, calculations, inventory, and company settings remain available. The app checks the GitHub `main` branch on first use and then every six hours. When its bundled source differs from GitHub, it shows an update link in the header. Updating still requires applying the latest Custom Config in TrueNAS.
 
 ## Run with Docker Compose
 
@@ -74,7 +74,7 @@ Gerenderde voorbeelden van de appschermen. Het bedrijfslogo is vervangen door ee
 4. Plak de inhoud van [`printprijs-compose.yaml`](printprijs-compose.yaml) in **Custom Config** en installeer.
 5. Open `http://<ip-van-truenas>:18094/` voor Nederlands of `http://<ip-van-truenas>:18094/en/` voor Engels.
 
-Een bestaande installatie werk je bij via de YAML-editor van de app. Behoud de bestaande `printprijs_data`-volume, zodat database, calculaties, voorraad en bedrijfsinstellingen beschikbaar blijven.
+Een bestaande installatie werk je bij door de nieuwste [`printprijs-compose.yaml`](printprijs-compose.yaml) uit deze repository in de Custom Config te plaatsen en de configuratie opnieuw toe te passen. Behoud de bestaande `printprijs_data`-volume, zodat database, calculaties, voorraad en bedrijfsinstellingen beschikbaar blijven. De app controleert bij het eerste gebruik en daarna elke zes uur de `main`-branch van GitHub. Als de ingebouwde broncode ouder is, verschijnt bovenin een link naar de repository. Bijwerken blijft een handmatige actie in TrueNAS.
 
 ## Starten met Docker Compose
 
