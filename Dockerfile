@@ -4,6 +4,7 @@ COPY server.py ./server.py
 COPY index.html ./index.html
 COPY index.en.html ./index.en.html
 ENV PORT=8080 DATA_DIR=/data
+LABEL org.opencontainers.image.source="https://github.com/gasemans/3Printprice-Custom-truenass-app"
 EXPOSE 8080
 CMD ["python", "server.py"]
 
