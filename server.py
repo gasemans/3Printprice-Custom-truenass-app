@@ -33,6 +33,9 @@ with connect() as c:
     cols={r[1] for r in c.execute('PRAGMA table_info(jobs)')}
     if 'customer' not in cols: c.execute("ALTER TABLE jobs ADD COLUMN customer TEXT NOT NULL DEFAULT ''")
     c.execute('CREATE TABLE IF NOT EXISTS customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE)')
+    customer_cols={r[1] for r in c.execute('PRAGMA table_info(customers)')}
+    for col in ('postcode','address','city'):
+        if col not in customer_cols: c.execute("ALTER TABLE customers ADD COLUMN "+col+" TEXT NOT NULL DEFAULT ''")
     c.execute('CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL)')
     if c.execute('SELECT COUNT(*) FROM filament').fetchone()[0]==0:
         c.execute('INSERT INTO filament(material,brand,color,price,weight,remaining) VALUES(?,?,?,?,?,?)',('PLA','Voorbeeld','Wit',22.5,1000,1000))
@@ -72,7 +75,23 @@ class H(BaseHTTPRequestHandler):
      if p=='/api/customers':
       name=str(d.get('name','')).strip()
       if not name: self.send_json({'error':'Customer name is required'},400); return
-      c.execute('INSERT OR IGNORE INTO customers(name) VALUES(?)',(name,)); self.send_json({'ok':True}); return
+      try:
+       c.execute('INSERT INTO customers(name,postcode,address,city) VALUES(?,?,?,?)',(name,str(d.get('postcode','')).strip(),str(d.get('address','')).strip(),str(d.get('city','')).strip())); c.commit()
+      except sqlite3.IntegrityError: self.send_json({'error':'Customer already exists'},409); return
+      self.send_json({'ok':True}); return
+     if p.startswith('/api/customers/'):
+      try: ident=int(p.rsplit('/',1)[1])
+      except ValueError: self.send_json({'error':'Invalid customer'},400); return
+      name=str(d.get('name','')).strip()
+      if not name: self.send_json({'error':'Customer name is required'},400); return
+      old=c.execute('SELECT name FROM customers WHERE id=?',(ident,)).fetchone()
+      if not old: self.send_json({'error':'Customer not found'},404); return
+      try:
+       c.execute('UPDATE customers SET name=?,postcode=?,address=?,city=? WHERE id=?',(name,str(d.get('postcode','')).strip(),str(d.get('address','')).strip(),str(d.get('city','')).strip(),ident))
+       c.execute('UPDATE jobs SET customer=? WHERE customer=? COLLATE NOCASE',(name,old['name']))
+       c.commit()
+      except sqlite3.IntegrityError: self.send_json({'error':'Customer already exists'},409); return
+      self.send_json({'ok':True}); return
      if p=='/api/jobs':
       cur=c.execute('INSERT INTO jobs(name,date,grams,minutes,filament_cost,energy_cost,depreciation,labor,total,price,profit,filament_id,printer_id,customer) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(d['name'],d['date'],d['grams'],d['minutes'],d['filament_cost'],d['energy_cost'],d['depreciation'],d['labor'],d['total'],d['price'],d['profit'],d.get('filament_id'),d.get('printer_id'),str(d.get('customer','')).strip()))
       if d.get('filament_id'): c.execute('UPDATE filament SET remaining=MAX(0,remaining-?),rolls=MAX(1,CAST((MAX(0,remaining-?)+weight-1)/weight AS INTEGER)) WHERE id=?',(d['grams'],d['grams'],d['filament_id']))
