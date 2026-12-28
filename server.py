@@ -1,9 +1,27 @@
-import json, os, sqlite3, csv, io
+import json, os, sqlite3, csv, io, hashlib, time, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
 DB=os.path.join(os.environ.get('DATA_DIR','/data'),'printkosten.db')
 os.makedirs(os.path.dirname(DB),exist_ok=True)
+
+REPO_RAW='https://raw.githubusercontent.com/gasemans/3Printprice-Custom-truenass-app/main'
+_update_cache={'checked_at':0,'available':False,'error':False}
+def check_for_updates():
+    now=time.monotonic()
+    if now-_update_cache['checked_at']<21600: return dict(_update_cache)
+    try:
+        local_paths={'server.py':os.path.abspath(__file__),'index.html':'/app/index.html','index.en.html':'/app/index.en.html'}
+        changed=False
+        for name,path in local_paths.items():
+            req=urllib.request.Request(REPO_RAW+'/'+name,headers={'User-Agent':'3Printprice-update-check'})
+            with urllib.request.urlopen(req,timeout=5) as response: remote=response.read()
+            with open(path,'rb') as current: local=current.read()
+            if hashlib.sha256(remote).digest()!=hashlib.sha256(local).digest(): changed=True
+        _update_cache.update(checked_at=now,available=changed,error=False)
+    except Exception:
+        _update_cache.update(checked_at=now,available=False,error=True)
+    return dict(_update_cache)
 def connect():
     c=sqlite3.connect(DB); c.row_factory=sqlite3.Row; return c
 with connect() as c:
@@ -29,6 +47,7 @@ class H(BaseHTTPRequestHandler):
      b=open('/app/index.html','rb').read(); self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
     if p in ('/en','/en/'):
      b=open('/app/index.en.html','rb').read(); self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
+    if p=='/api/update-check': self.send_json(check_for_updates()); return
     with connect() as c:
      if p=='/api/data': self.send_json({'filaments':[rowdict(x) for x in c.execute('SELECT * FROM filament ORDER BY id DESC')], 'printers':[rowdict(x) for x in c.execute('SELECT * FROM printers ORDER BY id DESC')], 'jobs':[rowdict(x) for x in c.execute('SELECT * FROM jobs ORDER BY id DESC')], 'settings':{x['key']:x['value'] for x in c.execute('SELECT * FROM settings')}}); return
      if p=='/api/export':
