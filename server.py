@@ -44,9 +44,13 @@ class H(BaseHTTPRequestHandler):
  def do_GET(self):
     p=urlparse(self.path).path
     if p=='/':
-     b=open('/app/index.html','rb').read(); self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
+     b=open('/app/index.html','rb').read()
+     if check_for_updates()['available']: b=b.replace(b'<div class="topright">',b'<div class="topright"><a class="update-link" href="https://github.com/gasemans/3Printprice-Custom-truenass-app" target="_blank" rel="noopener">Update beschikbaar</a>',1)
+     self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
     if p in ('/en','/en/'):
-     b=open('/app/index.en.html','rb').read(); self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
+     b=open('/app/index.en.html','rb').read()
+     if check_for_updates()['available']: b=b.replace(b'<div class="topright">',b'<div class="topright"><a class="update-link" href="https://github.com/gasemans/3Printprice-Custom-truenass-app" target="_blank" rel="noopener">Update available</a>',1)
+     self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
     if p=='/api/update-check': self.send_json(check_for_updates()); return
     with connect() as c:
      if p=='/api/data': self.send_json({'filaments':[rowdict(x) for x in c.execute('SELECT * FROM filament ORDER BY id DESC')], 'printers':[rowdict(x) for x in c.execute('SELECT * FROM printers ORDER BY id DESC')], 'jobs':[rowdict(x) for x in c.execute('SELECT * FROM jobs ORDER BY id DESC')], 'settings':{x['key']:x['value'] for x in c.execute('SELECT * FROM settings')}}); return
