@@ -1,4 +1,5 @@
-import json, os, sqlite3, csv, io, hashlib, time, urllib.request
+import json, os, sqlite3, csv, io, hashlib, time, urllib.request, math
+from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
@@ -42,6 +43,48 @@ with connect() as c:
     if c.execute('SELECT COUNT(*) FROM printers').fetchone()[0]==0:
         c.execute('INSERT INTO printers(name,purchase,lifetime,watts) VALUES(?,?,?,?)',('Mijn printer',450,4000,120))
 
+BACKUP_TABLES=('filament','printers','customers','jobs','settings')
+BACKUP_LIMIT=50*1024*1024
+
+def make_backup():
+    with connect() as c:
+        c.execute('BEGIN')
+        tables={name:[dict(r) for r in c.execute('SELECT * FROM '+name)] for name in BACKUP_TABLES}
+    return {'format':'3printprice-backup','version':1,'exported_at':datetime.now(timezone.utc).isoformat(),'tables':tables}
+
+def restore_backup(payload):
+    if not isinstance(payload,dict) or payload.get('format')!='3printprice-backup' or payload.get('version')!=1:
+        raise ValueError('Unsupported backup format')
+    tables=payload.get('tables')
+    if not isinstance(tables,dict) or set(tables)!=set(BACKUP_TABLES):
+        raise ValueError('Incomplete backup')
+    with connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        prepared={}
+        for name in BACKUP_TABLES:
+            schema=list(c.execute('PRAGMA table_info('+name+')'))
+            columns=[col['name'] for col in schema]
+            rows=tables[name]
+            if not isinstance(rows,list): raise ValueError('Invalid table')
+            values=[]
+            for row in rows:
+                if not isinstance(row,dict) or set(row)!=set(columns): raise ValueError('Invalid columns')
+                for col in schema:
+                    value=row[col['name']]
+                    if value is None:
+                        if col['notnull'] or col['pk']: raise ValueError('Missing value')
+                    elif col['type']=='TEXT':
+                        if not isinstance(value,str): raise ValueError('Invalid text')
+                    elif col['type']=='INTEGER':
+                        if type(value) is not int or (col['pk'] and value<=0): raise ValueError('Invalid integer')
+                    elif col['type']=='REAL':
+                        if type(value) not in (int,float) or not math.isfinite(value): raise ValueError('Invalid number')
+                values.append(tuple(row[col] for col in columns))
+            prepared[name]=(columns,values)
+        for name in BACKUP_TABLES: c.execute('DELETE FROM '+name)
+        for name,(columns,values) in prepared.items():
+            c.executemany('INSERT INTO '+name+' ('+','.join(columns)+') VALUES ('+','.join('?' for _ in columns)+')',values)
+
 def rowdict(r): return dict(r)
 class H(BaseHTTPRequestHandler):
  def send_json(self,obj,status=200):
@@ -57,6 +100,10 @@ class H(BaseHTTPRequestHandler):
      b=open('/app/index.en.html','rb').read()
      if check_for_updates()['available']: b=b.replace(b'<div class="topright">',b'<div class="topright"><a class="update-link" href="https://github.com/gasemans/3Printprice-Custom-truenass-app" target="_blank" rel="noopener">Update available</a>',1)
      self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
+    if p=='/api/backup':
+     b=json.dumps(make_backup(),ensure_ascii=False,allow_nan=False).encode('utf-8')
+     filename='3printprice-backup-'+datetime.now(timezone.utc).strftime('%Y-%m-%d')+'.json'
+     self.send_response(200); self.send_header('Content-Type','application/json; charset=utf-8'); self.send_header('Content-Disposition','attachment; filename="'+filename+'"'); self.send_header('Cache-Control','no-store'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
     if p=='/api/update-check': self.send_json(check_for_updates()); return
     with connect() as c:
      if p=='/api/data': self.send_json({'filaments':[rowdict(x) for x in c.execute('SELECT * FROM filament ORDER BY id DESC')], 'printers':[rowdict(x) for x in c.execute('SELECT * FROM printers ORDER BY id DESC')], 'jobs':[rowdict(x) for x in c.execute('SELECT * FROM jobs ORDER BY id DESC')], 'customers':[rowdict(x) for x in c.execute('SELECT * FROM customers ORDER BY name COLLATE NOCASE')], 'settings':{x['key']:x['value'] for x in c.execute('SELECT * FROM settings')}}); return
@@ -66,7 +113,18 @@ class H(BaseHTTPRequestHandler):
       b=('\ufeff'+out.getvalue()).encode(); self.send_response(200); self.send_header('Content-Type','text/csv; charset=utf-8'); self.send_header('Content-Disposition','attachment; filename="printhistorie.csv"'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
     self.send_error(404)
  def do_POST(self):
-    p=urlparse(self.path).path; d=self.body()
+    p=urlparse(self.path).path
+    if p=='/api/backup':
+     try:
+      length=int(self.headers.get('Content-Length',0))
+      if length<=0 or length>BACKUP_LIMIT:
+       self.send_json({'error':'Backup size is invalid'},413); return
+      payload=self.body()
+      restore_backup(payload)
+     except (ValueError,TypeError,OverflowError,sqlite3.Error,UnicodeError):
+      self.send_json({'error':'Invalid backup or conflicting records'},400); return
+     self.send_json({'ok':True}); return
+    d=self.body()
     with connect() as c:
      if p=='/api/filaments':
       c.execute('INSERT INTO filament(material,brand,color,price,weight,remaining,rolls) VALUES(?,?,?,?,?,?,?)',(d['material'],d['brand'],d['color'],float(d['price']),float(d['weight']),float(d.get('remaining',d['weight']*int(d.get('rolls',1)))),int(d.get('rolls',1)))); self.send_json({'ok':True}); return
