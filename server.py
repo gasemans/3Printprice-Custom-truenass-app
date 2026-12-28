@@ -30,6 +30,9 @@ with connect() as c:
     CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, name TEXT NOT NULL, date TEXT NOT NULL, grams REAL NOT NULL, minutes INTEGER NOT NULL, filament_cost REAL NOT NULL, energy_cost REAL NOT NULL, depreciation REAL NOT NULL, labor REAL NOT NULL, total REAL NOT NULL, price REAL NOT NULL, profit REAL NOT NULL, filament_id INTEGER, printer_id INTEGER);''')
     cols={r[1] for r in c.execute('PRAGMA table_info(filament)')}
     if 'rolls' not in cols: c.execute('ALTER TABLE filament ADD COLUMN rolls INTEGER NOT NULL DEFAULT 1')
+    cols={r[1] for r in c.execute('PRAGMA table_info(jobs)')}
+    if 'customer' not in cols: c.execute("ALTER TABLE jobs ADD COLUMN customer TEXT NOT NULL DEFAULT ''")
+    c.execute('CREATE TABLE IF NOT EXISTS customers(id INTEGER PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE)')
     c.execute('CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL)')
     if c.execute('SELECT COUNT(*) FROM filament').fetchone()[0]==0:
         c.execute('INSERT INTO filament(material,brand,color,price,weight,remaining) VALUES(?,?,?,?,?,?)',('PLA','Voorbeeld','Wit',22.5,1000,1000))
@@ -53,10 +56,10 @@ class H(BaseHTTPRequestHandler):
      self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
     if p=='/api/update-check': self.send_json(check_for_updates()); return
     with connect() as c:
-     if p=='/api/data': self.send_json({'filaments':[rowdict(x) for x in c.execute('SELECT * FROM filament ORDER BY id DESC')], 'printers':[rowdict(x) for x in c.execute('SELECT * FROM printers ORDER BY id DESC')], 'jobs':[rowdict(x) for x in c.execute('SELECT * FROM jobs ORDER BY id DESC')], 'settings':{x['key']:x['value'] for x in c.execute('SELECT * FROM settings')}}); return
+     if p=='/api/data': self.send_json({'filaments':[rowdict(x) for x in c.execute('SELECT * FROM filament ORDER BY id DESC')], 'printers':[rowdict(x) for x in c.execute('SELECT * FROM printers ORDER BY id DESC')], 'jobs':[rowdict(x) for x in c.execute('SELECT * FROM jobs ORDER BY id DESC')], 'customers':[rowdict(x) for x in c.execute('SELECT * FROM customers ORDER BY name COLLATE NOCASE')], 'settings':{x['key']:x['value'] for x in c.execute('SELECT * FROM settings')}}); return
      if p=='/api/export':
-      out=io.StringIO(); w=csv.writer(out,delimiter=';'); w.writerow(['date','print','grams','minutes','filament_eur','electricity_eur','depreciation_eur','labor_eur','cost_eur','selling_price_eur','profit_eur'] if urlparse(self.path).query=='lang=en' else ['datum','print','gram','minuten','filament_eur','stroom_eur','afschrijving_eur','arbeid_eur','kostprijs_eur','verkoopprijs_eur','winst_eur']);
-      for x in c.execute('SELECT date,name,grams,minutes,filament_cost,energy_cost,depreciation,labor,total,price,profit FROM jobs ORDER BY id DESC'): w.writerow(list(x))
+      out=io.StringIO(); w=csv.writer(out,delimiter=';'); w.writerow(['date','print','customer','grams','minutes','filament_eur','electricity_eur','depreciation_eur','labor_eur','cost_eur','selling_price_eur','profit_eur'] if urlparse(self.path).query=='lang=en' else ['datum','print','klant','gram','minuten','filament_eur','stroom_eur','afschrijving_eur','arbeid_eur','kostprijs_eur','verkoopprijs_eur','winst_eur']);
+      for x in c.execute('SELECT date,name,customer,grams,minutes,filament_cost,energy_cost,depreciation,labor,total,price,profit FROM jobs ORDER BY id DESC'): w.writerow(list(x))
       b=('\ufeff'+out.getvalue()).encode(); self.send_response(200); self.send_header('Content-Type','text/csv; charset=utf-8'); self.send_header('Content-Disposition','attachment; filename="printhistorie.csv"'); self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b); return
     self.send_error(404)
  def do_POST(self):
@@ -66,8 +69,12 @@ class H(BaseHTTPRequestHandler):
       c.execute('INSERT INTO filament(material,brand,color,price,weight,remaining,rolls) VALUES(?,?,?,?,?,?,?)',(d['material'],d['brand'],d['color'],float(d['price']),float(d['weight']),float(d.get('remaining',d['weight']*int(d.get('rolls',1)))),int(d.get('rolls',1)))); self.send_json({'ok':True}); return
      if p=='/api/printers':
       c.execute('INSERT INTO printers(name,purchase,lifetime,watts) VALUES(?,?,?,?)',(d['name'],float(d['purchase']),float(d['lifetime']),float(d['watts']))); self.send_json({'ok':True}); return
+     if p=='/api/customers':
+      name=str(d.get('name','')).strip()
+      if not name: self.send_json({'error':'Customer name is required'},400); return
+      c.execute('INSERT OR IGNORE INTO customers(name) VALUES(?)',(name,)); self.send_json({'ok':True}); return
      if p=='/api/jobs':
-      cur=c.execute('INSERT INTO jobs(name,date,grams,minutes,filament_cost,energy_cost,depreciation,labor,total,price,profit,filament_id,printer_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',(d['name'],d['date'],d['grams'],d['minutes'],d['filament_cost'],d['energy_cost'],d['depreciation'],d['labor'],d['total'],d['price'],d['profit'],d.get('filament_id'),d.get('printer_id')))
+      cur=c.execute('INSERT INTO jobs(name,date,grams,minutes,filament_cost,energy_cost,depreciation,labor,total,price,profit,filament_id,printer_id,customer) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(d['name'],d['date'],d['grams'],d['minutes'],d['filament_cost'],d['energy_cost'],d['depreciation'],d['labor'],d['total'],d['price'],d['profit'],d.get('filament_id'),d.get('printer_id'),str(d.get('customer','')).strip()))
       if d.get('filament_id'): c.execute('UPDATE filament SET remaining=MAX(0,remaining-?),rolls=MAX(1,CAST((MAX(0,remaining-?)+weight-1)/weight AS INTEGER)) WHERE id=?',(d['grams'],d['grams'],d['filament_id']))
       self.send_json({'ok':True,'id':cur.lastrowid}); return
      if p.startswith('/api/filaments/'):
