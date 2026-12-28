@@ -27,7 +27,7 @@ Rendered previews of the running app screens. The company logo is replaced with 
 4. Paste the contents of [`printprijs-compose.yaml`](printprijs-compose.yaml) into the Custom Config field and install.
 5. Open `http://<truenas-ip>:18094/` for Dutch or `http://<truenas-ip>:18094/en/` for English.
 
-To update an existing installation, replace the Custom Config with the latest [`printprijs-compose.yaml`](printprijs-compose.yaml) from this repository and apply the updated config. Keep the existing `printprijs_data` volume so the database, calculations, inventory, and company settings remain available. The app checks the GitHub `main` branch on first use and then every six hours. When its bundled source differs from GitHub, it shows an update link in the header. Updating still requires applying the latest Custom Config in TrueNAS.
+To update an existing installation, replace the Custom Config with the latest [`printprijs-compose.yaml`](printprijs-compose.yaml) and apply it. Keep the existing `printprijs_data` volume so the database and settings remain available. After the first successful GitHub Actions image build, make the `ghcr.io/gasemans/3printprice-custom-truenass-app` package public so TrueNAS can pull it without registry credentials. In TrueNAS, enable **Check for Docker image updates** in Apps settings. Future changes to the app source publish a new `latest` image, which TrueNAS can detect as an available update.
 
 ## Run with Docker Compose
 
@@ -74,7 +74,7 @@ Gerenderde voorbeelden van de appschermen. Het bedrijfslogo is vervangen door ee
 4. Plak de inhoud van [`printprijs-compose.yaml`](printprijs-compose.yaml) in **Custom Config** en installeer.
 5. Open `http://<ip-van-truenas>:18094/` voor Nederlands of `http://<ip-van-truenas>:18094/en/` voor Engels.
 
-Een bestaande installatie werk je bij door de nieuwste [`printprijs-compose.yaml`](printprijs-compose.yaml) uit deze repository in de Custom Config te plaatsen en de configuratie opnieuw toe te passen. Behoud de bestaande `printprijs_data`-volume, zodat database, calculaties, voorraad en bedrijfsinstellingen beschikbaar blijven. De app controleert bij het eerste gebruik en daarna elke zes uur de `main`-branch van GitHub. Als de ingebouwde broncode ouder is, verschijnt bovenin een link naar de repository. Bijwerken blijft een handmatige actie in TrueNAS.
+Een bestaande installatie werk je bij door de nieuwste [`printprijs-compose.yaml`](printprijs-compose.yaml) in de Custom Config te plaatsen en toe te passen. Behoud het bestaande volume `printprijs_data`, zodat de database en instellingen bewaard blijven. Maak na de eerste succesvolle GitHub Actions-imagebuild het pakket `ghcr.io/gasemans/3printprice-custom-truenass-app` openbaar, zodat TrueNAS het zonder registry-inloggegevens kan ophalen. Schakel in TrueNAS onder Apps de instelling **Check for Docker image updates** in. Bij toekomstige wijzigingen aan de appcode publiceert GitHub Actions een nieuwe `latest`-image; TrueNAS kan die als beschikbare update signaleren.
 
 ## Starten met Docker Compose
 
